@@ -1,0 +1,65 @@
+Table fct_matches {
+  match_id VARCHAR [primary key]
+  match_api_id INTEGER [not null, unique, note: 'id från football-data.org, används för merge i dlt']
+  competition_id VARCHAR [ref: > dim_competition.competition_id]
+  season_id VARCHAR [ref: > dim_season.season_id]
+  date_id VARCHAR [ref: > dim_date.date_id]
+  home_team_id VARCHAR [ref: > dim_team.team_id]
+  away_team_id VARCHAR [ref: > dim_team.team_id]
+  referee_id VARCHAR [ref: > dim_referee.referee_id, note: 'första domaren i listan, kan vara null']
+  kickoff_utc TIMESTAMP [not null]
+  matchday INTEGER
+  stage VARCHAR
+  status VARCHAR [not null, note: 'bara FINISHED']
+  home_goals INTEGER [not null]
+  away_goals INTEGER [not null]
+  home_goals_ht INTEGER [note: 'halvtid']
+  away_goals_ht INTEGER [note: 'halvtid']
+  result VARCHAR(1) [not null, note: 'H / D / A']
+  home_points INTEGER [not null, note: '3 / 1 / 0']
+  away_points INTEGER [not null, note: '3 / 1 / 0']
+  last_updated TIMESTAMP
+}
+
+Table dim_team {
+  team_id VARCHAR [primary key]
+  team_api_id INTEGER [not null, unique]
+  team_name VARCHAR [not null]
+  short_name VARCHAR
+  tla VARCHAR(3) [note: 'förkortning, t.ex. MUN']
+  crest_url VARCHAR [note: 'logga till Streamlit']
+}
+
+Table dim_competition {
+  competition_id VARCHAR [primary key]
+  competition_api_id INTEGER [not null, unique]
+  competition_code VARCHAR [not null, note: 'PL / PD / SA / BL1 / FL1']
+  competition_name VARCHAR [not null]
+  country VARCHAR
+}
+
+Table dim_season {
+  season_id VARCHAR [primary key]
+  season_api_id INTEGER [not null, unique]
+  season_label VARCHAR [not null, note: 't.ex. 2024/25']
+  start_year INTEGER [not null]
+  start_date DATE [not null]
+  end_date DATE [not null]
+}
+
+Table dim_date {
+  date_id VARCHAR [primary key]
+  match_date DATE [not null]
+  year INTEGER [not null]
+  month INTEGER [not null]
+  day INTEGER [not null]
+  day_of_week VARCHAR [not null]
+  is_weekend BOOLEAN [not null]
+}
+
+Table dim_referee {
+  referee_id VARCHAR [primary key]
+  referee_api_id INTEGER [not null, unique]
+  referee_name VARCHAR [not null]
+  nationality VARCHAR
+}
