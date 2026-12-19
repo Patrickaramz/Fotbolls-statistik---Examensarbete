@@ -1,0 +1,37 @@
+# Python & miljöer
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.env
+
+# dlt, dbt & Dagster
+# dlt-secrets (secrets.toml.example ska däremot committas)
+secrets.toml
+target/
+dbt_packages/
+logs/
+storage/
+.tmp_dagster_home_*/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# RSA-nycklar för Snowflake-servicekonton
+*.p8
+rsa_key*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# dlt lokal pipeline-state
+.dlt/.sources
+*.duckdb
+
+# Editor
+.vscode/
+
+
