@@ -3,7 +3,7 @@
 
 USE ROLE USERADMIN;
 
-CREATE USER IF NOT EXISTS transformer
+CREATE USER IF NOT EXISTS football_transformer
   TYPE = SERVICE
   RSA_PUBLIC_KEY = '<YOUR_PUBLIC_KEY_STRING_HERE>'
   DEFAULT_ROLE = football_dbt_transformer
@@ -11,9 +11,9 @@ CREATE USER IF NOT EXISTS transformer
   DEFAULT_NAMESPACE = football_db.warehouse
   COMMENT = 'Service user for dbt';
 
-DESC USER transformer;
+DESC USER football_transformer;
 
-GRANT ROLE football_dbt_transformer TO USER transformer;
+GRANT ROLE football_dbt_transformer TO USER football_transformer;
 
 USE ROLE SECURITYADMIN;
-SHOW GRANTS TO USER transformer;
+SHOW GRANTS TO USER football_transformer;
