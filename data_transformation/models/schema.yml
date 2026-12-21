@@ -1,0 +1,135 @@
+models:
+
+  - name: dim_team
+    description: "Alla lag som har spelat minst en match i de fem ligorna. Uppgifterna kommer från lagets senaste match."
+    columns:
+      - name: team_id
+        description: "Surrogatnyckel, hash av team_api_id."
+        data_tests:
+          - unique
+          - not_null
+      - name: team_name
+        data_tests:
+          - not_null
+
+  - name: dim_competition
+    description: "De fem ligorna."
+    columns:
+      - name: competition_id
+        description: "Surrogatnyckel, hash av competition_api_id."
+        data_tests:
+          - unique
+          - not_null
+      - name: competition_code
+        description: "Ligans kod i APIet, exempelvis PL."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PL', 'PD', 'SA', 'BL1', 'FL1']
+
+  - name: dim_season
+    description: "En rad per liga och säsong, eftersom varje liga har egna säsongs id i APIet."
+    columns:
+      - name: season_id
+        description: "Surrogatnyckel, hash av season_api_id."
+        data_tests:
+          - unique
+          - not_null
+      - name: season_label
+        description: "Säsongen som text, exempelvis 2023/24."
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: "En rad per datum då det har spelats minst en match."
+    columns:
+      - name: date_id
+        description: "Surrogatnyckel, hash av match_date."
+        data_tests:
+          - unique
+          - not_null
+      - name: match_date
+        description: "Matchens datum i UTC."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_referee
+    description: "En rad per domare."
+    columns:
+      - name: referee_id
+        description: "Surrogatnyckel, hash av referee_api_id."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_matches
+    description: "En rad per spelad match (status FINISHED) med mål, resultat och poäng."
+    columns:
+      - name: match_id
+        description: "Surrogatnyckel, hash av match_api_id."
+        data_tests:
+          - unique
+          - not_null
+      - name: competition_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_competition')
+                field: competition_id
+      - name: season_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_season')
+                field: season_id
+      - name: date_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: home_team_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_id
+      - name: away_team_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_id
+      - name: referee_id
+        description: "Null om matchen saknar domare i APIet."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_referee')
+                field: referee_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['FINISHED']
+      - name: home_goals
+        data_tests:
+          - not_null
+      - name: away_goals
+        data_tests:
+          - not_null
+      - name: result
+        description: "H = hemmaseger, D = oavgjort, A = bortaseger."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['H', 'D', 'A']
