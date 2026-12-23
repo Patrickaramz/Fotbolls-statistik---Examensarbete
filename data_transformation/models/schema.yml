@@ -133,3 +133,57 @@ models:
           - accepted_values:
               arguments:
                 values: ['H', 'D', 'A']
+
+  - name: mart_home_advantage
+    description: "En rad per liga och säsong med andel hemmasegrar, oavgjorda och bortasegrar samt mål och poäng per match hemma och borta."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['competition_code', 'season_label']
+    columns:
+      - name: competition_code
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PL', 'PD', 'SA', 'BL1', 'FL1']
+      - name: season_label
+        data_tests:
+          - not_null
+      - name: is_season_finished
+        description: "False för den pågående säsongen, som inte ska jämföras rakt av med hela säsonger."
+        data_tests:
+          - not_null
+      - name: matches
+        description: "Antal spelade matcher."
+        data_tests:
+          - not_null
+      - name: home_win_pct
+        description: "Andel hemmasegrar i procent."
+        data_tests:
+          - not_null
+
+  - name: mart_team_home_away
+    description: "En rad per lag och säsong med poäng och mål hemma och borta."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['competition_code', 'season_label', 'team_name']
+    columns:
+      - name: competition_code
+        data_tests:
+          - not_null
+      - name: season_label
+        data_tests:
+          - not_null
+      - name: team_name
+        data_tests:
+          - not_null
+      - name: home_matches
+        data_tests:
+          - not_null
+      - name: away_matches
+        data_tests:
+          - not_null
+      - name: points_per_match_diff
+        description: "Poäng per match hemma minus borta. Positivt värde betyder att laget tar fler poäng hemma."
